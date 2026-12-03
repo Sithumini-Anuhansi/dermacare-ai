@@ -1,3 +1,3 @@
 import { request } from './apiClient'
 
-export const getHealth = () => request('/health')
+export const getHealth = () => request({ method: 'GET', url: '/api/health' })

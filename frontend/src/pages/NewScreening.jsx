@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Card, Col, Row, Typography } from 'antd'
 import { ScanOutlined } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
@@ -7,8 +7,9 @@ import DisclaimerBanner from '../components/DisclaimerBanner'
 import ScreeningTypeCard from '../components/ScreeningTypeCard'
 import ImageUploader from '../components/ImageUploader'
 import SelectionSummary from '../components/SelectionSummary'
+import ValidationResult from '../components/ValidationResult'
 import { SCREENING_TYPES, getScreeningType } from '../constants/screeningTypes'
-import { analyzeImage } from '../services/screeningService'
+import { validateImage } from '../services/uploadService'
 
 const { Text } = Typography
 
@@ -16,40 +17,50 @@ export default function NewScreening() {
   const [params, setParams] = useSearchParams()
   const selectedType = getScreeningType(params.get('type'))
 
-  // `image` is { file, width, height } and only ever holds an image that passed validation.
+  // `image` is { file, width, height } and only ever holds an image that passed browser checks.
   const [image, setImage] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [notice, setNotice] = useState(null)
+  const [result, setResult] = useState(null) // backend success payload
+  const [error, setError] = useState(null) // ApiError
+
+  // A ref blocks double-clicks that happen before React re-renders the disabled button.
+  const inFlight = useRef(false)
+  const abortRef = useRef(null)
+
+  // Cancel a pending request if the user leaves the page.
+  useEffect(() => () => abortRef.current?.abort(), [])
 
   const canAnalyze = Boolean(selectedType && image) && !loading
 
+  const clearOutcome = () => {
+    setResult(null)
+    setError(null)
+  }
+
   const selectType = (key) => {
+    if (loading) return
     setParams({ type: key }, { replace: true })
-    setNotice(null)
+    clearOutcome()
   }
 
   const handleImageChange = (next) => {
     setImage(next)
-    setNotice(null)
+    clearOutcome()
   }
 
   const handleAnalyze = async () => {
-    if (!canAnalyze) return
+    if (!canAnalyze || inFlight.current) return
+    inFlight.current = true
+    abortRef.current = new AbortController()
     setLoading(true)
-    setNotice(null)
+    clearOutcome()
     try {
-      await analyzeImage({ type: selectedType.key, file: image.file })
-      // Result display will be added together with the real analysis backend.
-      setNotice({ type: 'success', text: 'Image submitted. Result display is not built yet.' })
+      const data = await validateImage(image.file, { signal: abortRef.current.signal })
+      setResult(data)
     } catch (err) {
-      const notImplemented = err.status === 404
-      setNotice({
-        type: notImplemented ? 'info' : 'error',
-        text: notImplemented
-          ? 'Image analysis is not available yet. No model has been built, so no result can be shown. Your image was not stored.'
-          : err.message,
-      })
+      if (err.kind !== 'cancelled') setError(err)
     } finally {
+      inFlight.current = false
       setLoading(false)
     }
   }
@@ -106,11 +117,9 @@ export default function NewScreening() {
               style={{ marginTop: 20 }}
               block
             >
-              {loading ? 'Analyzing...' : 'Analyze Image'}
+              {loading ? 'Validating image...' : 'Analyze Image'}
             </Button>
-            {notice && (
-              <Alert type={notice.type} showIcon title={notice.text} style={{ marginTop: 16 }} />
-            )}
+            <ValidationResult result={result} error={error} />
           </>
         )}
       </Card>

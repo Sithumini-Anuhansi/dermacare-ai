@@ -56,6 +56,7 @@ copy .env.example .env
 npm run dev
 ```
 
-Open http://localhost:5173. The Vite dev server proxies `/api` to the backend on port 8000.
+Open http://localhost:5173. The frontend calls the backend directly at `VITE_API_BASE_URL`
+(default `http://localhost:8000`); the backend allows this origin through CORS.
 
 Backend tests: run `pytest` in `backend/`.
