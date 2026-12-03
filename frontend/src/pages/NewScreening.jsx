@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader'
 import DisclaimerBanner from '../components/DisclaimerBanner'
 import ScreeningTypeCard from '../components/ScreeningTypeCard'
 import ImageUploader from '../components/ImageUploader'
+import SelectionSummary from '../components/SelectionSummary'
 import { SCREENING_TYPES, getScreeningType } from '../constants/screeningTypes'
 import { analyzeImage } from '../services/screeningService'
 
@@ -13,31 +14,39 @@ const { Text } = Typography
 
 export default function NewScreening() {
   const [params, setParams] = useSearchParams()
-  const typeKey = params.get('type')
-  const selectedType = getScreeningType(typeKey)
+  const selectedType = getScreeningType(params.get('type'))
 
-  const [file, setFile] = useState(null)
+  // `image` is { file, width, height } and only ever holds an image that passed validation.
+  const [image, setImage] = useState(null)
   const [loading, setLoading] = useState(false)
   const [notice, setNotice] = useState(null)
+
+  const canAnalyze = Boolean(selectedType && image) && !loading
 
   const selectType = (key) => {
     setParams({ type: key }, { replace: true })
     setNotice(null)
   }
 
+  const handleImageChange = (next) => {
+    setImage(next)
+    setNotice(null)
+  }
+
   const handleAnalyze = async () => {
+    if (!canAnalyze) return
     setLoading(true)
     setNotice(null)
     try {
-      await analyzeImage({ type: selectedType.key, file })
-      // Result rendering is added together with the real analysis backend.
+      await analyzeImage({ type: selectedType.key, file: image.file })
+      // Result display will be added together with the real analysis backend.
       setNotice({ type: 'success', text: 'Image submitted. Result display is not built yet.' })
     } catch (err) {
       const notImplemented = err.status === 404
       setNotice({
         type: notImplemented ? 'info' : 'error',
         text: notImplemented
-          ? 'Image analysis is not available yet. No model has been built, so no result can be shown.'
+          ? 'Image analysis is not available yet. No model has been built, so no result can be shown. Your image was not stored.'
           : err.message,
       })
     } finally {
@@ -57,7 +66,7 @@ export default function NewScreening() {
       <Text strong style={{ display: 'block', marginBottom: 12 }}>
         1. Select a category
       </Text>
-      <Row gutter={[16, 16]} style={{ marginBottom: 32 }}>
+      <Row gutter={[16, 16]} role="radiogroup" aria-label="Screening category" style={{ marginBottom: 32 }}>
         {SCREENING_TYPES.map((type) => (
           <Col key={type.key} xs={24} md={8}>
             <ScreeningTypeCard
@@ -85,26 +94,22 @@ export default function NewScreening() {
               title={`Photo tip for ${selectedType.label.toLowerCase()}`}
               description={selectedType.photoTip}
             />
-            <ImageUploader file={file} onChange={setFile} disabled={loading} />
+            <ImageUploader image={image} onChange={handleImageChange} disabled={loading} />
+            <SelectionSummary type={selectedType} image={image} />
             <Button
               type="primary"
               size="large"
               icon={<ScanOutlined />}
-              disabled={!file}
+              disabled={!canAnalyze}
               loading={loading}
               onClick={handleAnalyze}
               style={{ marginTop: 20 }}
               block
             >
-              Analyze Image
+              {loading ? 'Analyzing...' : 'Analyze Image'}
             </Button>
             {notice && (
-              <Alert
-                type={notice.type}
-                showIcon
-                title={notice.text}
-                style={{ marginTop: 16 }}
-              />
+              <Alert type={notice.type} showIcon title={notice.text} style={{ marginTop: 16 }} />
             )}
           </>
         )}
