@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# ML artifacts
+ml/data/
+ml/datasets/
+ml/checkpoints/
+ml/runs/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+
+# User uploads (may contain sensitive health images)
+uploads/
+backend/uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
