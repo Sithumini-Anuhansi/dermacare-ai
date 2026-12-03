@@ -1,6 +1,10 @@
 # DermaCare AI
 
-A hackathon project: a preliminary screening and self-care assistant for skin, hair and nail concerns.
+<p align="center">
+  <img src="frontend/public/dermacare-logo.png" alt="DermaCare AI Logo"/>
+</p>
+
+A preliminary screening and self-care assistant for skin, hair and nail concerns.
 
 > **Medical disclaimer:** DermaCare AI does not provide medical diagnoses. Any future output is
 > informational, shows uncertainty, and is not a substitute for a qualified healthcare professional.
