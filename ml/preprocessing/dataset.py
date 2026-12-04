@@ -9,10 +9,20 @@ from torch.utils.data import Dataset
 
 
 class SkinLesionDataset(Dataset):
-    def __init__(self, split_csv: str | Path, images_root: str | Path, label_map_json: str | Path, transform=None):
+    def __init__(
+        self,
+        split_csv: str | Path,
+        images_root: str | Path,
+        label_map: str | Path | dict[str, int],
+        transform=None,
+    ):
+        """`label_map` is a class-name -> index dict, or the path of a JSON file containing one."""
         self.df = pd.read_csv(split_csv)
         self.images_root = Path(images_root)
-        self.class_to_idx = json.loads(Path(label_map_json).read_text(encoding="utf-8"))
+        if isinstance(label_map, dict):
+            self.class_to_idx = dict(label_map)
+        else:
+            self.class_to_idx = json.loads(Path(label_map).read_text(encoding="utf-8"))
         self.transform = transform
 
     def __len__(self) -> int:
