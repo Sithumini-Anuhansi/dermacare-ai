@@ -68,7 +68,7 @@ def predict(model, loader, device) -> tuple[np.ndarray, np.ndarray]:
     return probs.argmax(1), probs
 
 
-def plot_confusion(cm: np.ndarray, out_path: Path) -> None:
+def plot_confusion(cm: np.ndarray, out_path: Path, classes: list[str] = CLASSES) -> None:
     norm = cm / np.maximum(cm.sum(axis=1, keepdims=True), 1)
     fig, axes = plt.subplots(1, 2, figsize=(15, 6.2))
     for ax, data, title, fmt in (
@@ -76,14 +76,14 @@ def plot_confusion(cm: np.ndarray, out_path: Path) -> None:
         (axes[1], norm, "Row-normalised (share of true class = recall on the diagonal)", ".2f"),
     ):
         im = ax.imshow(data, cmap="Blues")
-        ax.set_xticks(range(len(CLASSES)), CLASSES, rotation=45, ha="right")
-        ax.set_yticks(range(len(CLASSES)), CLASSES)
+        ax.set_xticks(range(len(classes)), classes, rotation=45, ha="right")
+        ax.set_yticks(range(len(classes)), classes)
         ax.set_xlabel("Predicted")
         ax.set_ylabel("True")
         ax.set_title(title, fontsize=10)
         thresh = data.max() / 2
-        for i in range(len(CLASSES)):
-            for j in range(len(CLASSES)):
+        for i in range(len(classes)):
+            for j in range(len(classes)):
                 ax.text(j, i, format(data[i, j], fmt), ha="center", va="center", fontsize=8,
                         color="white" if data[i, j] > thresh else "black")
         fig.colorbar(im, ax=ax, fraction=0.046)

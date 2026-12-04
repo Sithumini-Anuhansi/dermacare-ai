@@ -1,0 +1,51 @@
+DermaCare AI - hair/scalp dataset feasibility report (source: SCIN)
+======================================================================
+SCIN cases: 5033   images: 10407
+
+1. Relevant annotations that exist in SCIN
+  cases with a dermatologist condition label : 3061 (60.8%)
+  cases with no dermatologist label           : 1972 (ungradable or no condition assigned)
+  body-part field: only 'head_or_neck' (737 cases). There is NO scalp or hair-region field.
+  self-reported related_category: RASH 2876, (missing) 1254, OTHER_ISSUE_DESCRIPTION 414, LOOKS_HEALTHY 290, ACNE 74, GROWTH_OR_MOLE 45, PIGMENTARY_PROBLEM 37, NAIL_PROBLEM 20, OTHER_HAIR_PROBLEM 12, HAIR_LOSS 11
+
+2. Generic diagnoses that can occur on the scalp but are NOT used (site unknown)
+  Seborrheic Dermatitis    any site   46   marked head_or_neck  20
+  Psoriasis                any site  308   marked head_or_neck  34
+  Tinea                    any site  206   marked head_or_neck  23
+  Folliculitis             any site  268   marked head_or_neck  48
+  Eczema                   any site 1056   marked head_or_neck 102
+  head_or_neck is dominated by face conditions (e.g. contact dermatitis, acne, rosacea), so these cases
+  cannot be treated as scalp. They are excluded rather than guessed.
+
+3. Cases with any hair-specific annotation: 31 of 5033
+  Reason breakdown (hair-relevant only):
+    excluded: self-reported 'other hair problem' is too heterogeneous            12
+    self-reported category (no dermatologist hair diagnosis)                     11
+    excluded: hair-specific diagnosis only a minor differential                   5
+    dermatologist diagnosis (dominant)                                            3
+
+4. Image inspection (63 images of hair-annotated cases; other SCIN images are not downloaded)
+  readable 63, missing/unreadable 0
+  size range: min side 403 px, median 850 px
+  blur score (variance of Laplacian) median 71; lowest 10%: 17
+  images with byte-identical duplicates inside this set: 0
+  shot types: CLOSE_UP 31, AT_AN_ANGLE 18, AT_DISTANCE 14
+  cases with no dermatologist label (so no dermatologist quality rating): 16 of 31
+
+5. Supported categories and their sizes (minimum 200 independent cases per class)
+  category                      cases  images   verdict
+  ALOPECIA                          1       2   INSUFFICIENT (needs 200)
+  HAIR_FOLLICLE_DISORDER            2       6   INSUFFICIENT (needs 200)
+  LICE_INFESTATION                  0       0   INSUFFICIENT (needs 200)
+  SELF_REPORTED_HAIR_LOSS          11      19   INSUFFICIENT (needs 200)
+
+  Classes meeting the minimum: 0 (need at least 2)
+  VERDICT: INSUFFICIENT - no splits and no model will be produced
+
+6. Limitations and issues
+  1. SCIN has no scalp/hair location field; 'head_or_neck' mostly contains facial conditions.
+  2. SCIN has no contributor/patient identifier. Images are grouped by case_id (one submission), so one person who submitted several cases could appear in several splits.
+  3. Dermatologist labels exist for only part of the cases; many hair-annotated cases have no dermatologist label, so their category rests on the contributor's own description.
+  4. Photos are crowdsourced phone images with varied lighting and framing, and SCIN skews to short-duration, inflammatory or infectious conditions. Chronic hair-loss conditions are almost absent.
+  5. Common hair/scalp conditions (androgenetic alopecia, alopecia areata, telogen effluvium, dandruff, scalp psoriasis, tinea capitis) are not present as labelled categories.
+  6. The supported categories are far below the minimum. Training on them would give metrics that are statistical noise, so no model is trained.

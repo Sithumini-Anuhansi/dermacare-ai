@@ -1,0 +1,24 @@
+{
+  "source": "SCIN (Google Research), gs://dx-scin-public-data",
+  "feasible": false,
+  "min_cases_per_class": 200,
+  "min_classes": 2,
+  "cases_per_category": {
+    "ALOPECIA": 1,
+    "HAIR_FOLLICLE_DISORDER": 2,
+    "LICE_INFESTATION": 0,
+    "SELF_REPORTED_HAIR_LOSS": 11
+  },
+  "supported_categories": [],
+  "images_root": "C:\\Sithumini\\Individual-Projects\\dermacare-ai\\ml\\datasets\\hair",
+  "grouping": "case_id (no patient identifier available)",
+  "seed": 42,
+  "issues": [
+    "SCIN has no scalp/hair location field; 'head_or_neck' mostly contains facial conditions.",
+    "SCIN has no contributor/patient identifier. Images are grouped by case_id (one submission), so one person who submitted several cases could appear in several splits.",
+    "Dermatologist labels exist for only part of the cases; many hair-annotated cases have no dermatologist label, so their category rests on the contributor's own description.",
+    "Photos are crowdsourced phone images with varied lighting and framing, and SCIN skews to short-duration, inflammatory or infectious conditions. Chronic hair-loss conditions are almost absent.",
+    "Common hair/scalp conditions (androgenetic alopecia, alopecia areata, telogen effluvium, dandruff, scalp psoriasis, tinea capitis) are not present as labelled categories.",
+    "The supported categories are far below the minimum. Training on them would give metrics that are statistical noise, so no model is trained."
+  ]
+}

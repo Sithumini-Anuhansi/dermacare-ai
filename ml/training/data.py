@@ -35,11 +35,11 @@ def class_counts(targets: np.ndarray) -> dict[str, int]:
     return {c: int((targets == i).sum()) for i, c in enumerate(CLASSES)}
 
 
-def compute_class_weights(train_targets: np.ndarray) -> torch.Tensor:
+def compute_class_weights(train_targets: np.ndarray, num_classes: int = len(CLASSES)) -> torch.Tensor:
     """'Balanced' inverse-frequency weights from the TRAINING split only: n / (K * n_c)."""
-    counts = np.bincount(train_targets, minlength=len(CLASSES)).astype(np.float64)
+    counts = np.bincount(train_targets, minlength=num_classes).astype(np.float64)
     counts = np.maximum(counts, 1)
-    weights = counts.sum() / (len(CLASSES) * counts)
+    weights = counts.sum() / (num_classes * counts)
     return torch.tensor(weights, dtype=torch.float32)
 
 

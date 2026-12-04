@@ -17,6 +17,8 @@ ml/
 └── requirements.txt
 ```
 
+> **Hair and scalp:** SCIN was assessed and is insufficient for this task, so no hair model exists. See [HAIR.md](HAIR.md).
+
 ## Setup
 
 From `ml/`:

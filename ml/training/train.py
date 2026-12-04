@@ -41,7 +41,7 @@ from training.utils import get_device, git_commit, set_seed, sha256_file
 MIN_DELTA = 1e-4
 
 
-def run_epoch(model, loader, criterion, device, optimizer=None, log_every: int = 0, tag: str = ""):
+def run_epoch(model, loader, criterion, device, optimizer=None, log_every: int = 0, tag: str = "", num_classes: int = len(CLASSES)):
     training = optimizer is not None
     if training:
         set_train_mode(model)
@@ -71,7 +71,7 @@ def run_epoch(model, loader, criterion, device, optimizer=None, log_every: int =
     return {
         "loss": loss_sum / n,
         "acc": float((preds == targets).mean()),
-        "macro_f1": float(f1_score(targets, preds, average="macro", labels=range(len(CLASSES)), zero_division=0)),
+        "macro_f1": float(f1_score(targets, preds, average="macro", labels=range(num_classes), zero_division=0)),
     }
 
 

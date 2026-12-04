@@ -13,6 +13,18 @@ def build_model(num_classes: int, pretrained: bool = True) -> nn.Module:
     return model
 
 
+def build_mobilenet_v3_small(num_classes: int, pretrained: bool = True) -> nn.Module:
+    """MobileNetV3-Small with the ImageNet classifier's last layer replaced by `num_classes` outputs.
+    Has the same `.features` / `.classifier` layout, so the freeze/unfreeze helpers below work unchanged."""
+    from torchvision.models import MobileNet_V3_Small_Weights, mobilenet_v3_small
+
+    weights = MobileNet_V3_Small_Weights.IMAGENET1K_V1 if pretrained else None
+    model = mobilenet_v3_small(weights=weights)
+    in_features = model.classifier[3].in_features  # 1024
+    model.classifier[3] = nn.Linear(in_features, num_classes)
+    return model
+
+
 def freeze_backbone(model: nn.Module) -> None:
     """Stage 1: only the classifier head is trainable."""
     for p in model.features.parameters():
