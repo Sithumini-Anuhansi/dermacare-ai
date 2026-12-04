@@ -1,4 +1,8 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
@@ -11,6 +15,10 @@ class Settings(BaseSettings):
     max_upload_mb: int = 10
     min_image_width: int = 224
     min_image_height: int = 224
+
+    # Trained skin model. Defaults point at the repo's ml/ folder; override with env vars if deployed elsewhere.
+    ml_dir: Path = REPO_ROOT / "ml"
+    skin_model_dir: Path = REPO_ROOT / "ml" / "models" / "skin"
 
     @property
     def cors_origin_list(self) -> list[str]:

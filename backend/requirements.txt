@@ -4,3 +4,8 @@ pydantic>=2.8
 pydantic-settings>=2.4
 pillow>=10.4
 python-multipart>=0.0.9
+# Skin model inference. `pip install torch torchvision` gives a CPU build on Windows/macOS.
+# For Linux CPU-only servers use: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.3
+torchvision>=0.18
+numpy>=1.26
