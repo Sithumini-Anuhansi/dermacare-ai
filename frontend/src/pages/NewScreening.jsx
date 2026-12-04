@@ -8,19 +8,24 @@ import ScreeningTypeCard from '../components/ScreeningTypeCard'
 import ImageUploader from '../components/ImageUploader'
 import SelectionSummary from '../components/SelectionSummary'
 import ValidationResult from '../components/ValidationResult'
+import SkinAssessmentResult from '../components/SkinAssessmentResult'
+import PredictionError from '../components/PredictionError'
 import { SCREENING_TYPES, getScreeningType } from '../constants/screeningTypes'
 import { validateImage } from '../services/uploadService'
+import { predictSkin } from '../services/predictionService'
 
 const { Text } = Typography
 
 export default function NewScreening() {
   const [params, setParams] = useSearchParams()
   const selectedType = getScreeningType(params.get('type'))
+  const isSkin = selectedType?.key === 'skin'
 
   // `image` is { file, width, height } and only ever holds an image that passed browser checks.
   const [image, setImage] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [result, setResult] = useState(null) // backend success payload
+  const [result, setResult] = useState(null) // hair/nails: backend validation payload
+  const [skinResult, setSkinResult] = useState(null) // skin: { data, file, assessedAt } from /api/predict/skin
   const [error, setError] = useState(null) // ApiError
 
   // A ref blocks double-clicks that happen before React re-renders the disabled button.
@@ -34,6 +39,7 @@ export default function NewScreening() {
 
   const clearOutcome = () => {
     setResult(null)
+    setSkinResult(null)
     setError(null)
   }
 
@@ -52,17 +58,28 @@ export default function NewScreening() {
     if (!canAnalyze || inFlight.current) return
     inFlight.current = true
     abortRef.current = new AbortController()
+    const { signal } = abortRef.current
     setLoading(true)
     clearOutcome()
     try {
-      const data = await validateImage(image.file, { signal: abortRef.current.signal })
-      setResult(data)
+      if (isSkin) {
+        const data = await predictSkin(image.file, { signal })
+        setSkinResult({ data, file: image.file, assessedAt: new Date() })
+      } else {
+        // Hair and nails have no model yet: the server only checks the image file.
+        setResult(await validateImage(image.file, { signal }))
+      }
     } catch (err) {
       if (err.kind !== 'cancelled') setError(err)
     } finally {
       inFlight.current = false
       setLoading(false)
     }
+  }
+
+  const handleReset = () => {
+    setImage(null)
+    clearOutcome()
   }
 
   return (
@@ -90,39 +107,61 @@ export default function NewScreening() {
         ))}
       </Row>
 
-      <Text strong style={{ display: 'block', marginBottom: 12 }}>
-        2. Upload an image
-      </Text>
-      <Card>
-        {!selectedType ? (
-          <Alert type="warning" showIcon title="Select a category above to continue." />
-        ) : (
-          <>
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={`Photo tip for ${selectedType.label.toLowerCase()}`}
-              description={selectedType.photoTip}
-            />
-            <ImageUploader image={image} onChange={handleImageChange} disabled={loading} />
-            <SelectionSummary type={selectedType} image={image} />
-            <Button
-              type="primary"
-              size="large"
-              icon={<ScanOutlined />}
-              disabled={!canAnalyze}
-              loading={loading}
-              onClick={handleAnalyze}
-              style={{ marginTop: 20 }}
-              block
-            >
-              {loading ? 'Validating image...' : 'Analyze Image'}
-            </Button>
-            <ValidationResult result={result} error={error} />
-          </>
-        )}
-      </Card>
+      {skinResult ? (
+        <>
+          <Text strong style={{ display: 'block', marginBottom: 12 }}>
+            2. Result
+          </Text>
+          <SkinAssessmentResult
+            result={skinResult.data}
+            file={skinResult.file}
+            assessedAt={skinResult.assessedAt}
+            onReset={handleReset}
+          />
+        </>
+      ) : (
+        <>
+          <Text strong style={{ display: 'block', marginBottom: 12 }}>
+            2. Upload an image
+          </Text>
+          <Card>
+            {!selectedType ? (
+              <Alert type="warning" showIcon title="Select a category above to continue." />
+            ) : (
+              <>
+                <Alert
+                  type="info"
+                  showIcon
+                  style={{ marginBottom: 16 }}
+                  title={`Photo tip for ${selectedType.label.toLowerCase()}`}
+                  description={selectedType.photoTip}
+                />
+                <ImageUploader image={image} onChange={handleImageChange} disabled={loading} />
+                <SelectionSummary type={selectedType} image={image} />
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<ScanOutlined />}
+                  disabled={!canAnalyze}
+                  loading={loading}
+                  onClick={handleAnalyze}
+                  style={{ marginTop: 20 }}
+                  block
+                >
+                  {loading ? (isSkin ? 'Analyzing image...' : 'Validating image...') : 'Analyze Image'}
+                </Button>
+                {loading && isSkin && (
+                  <Text type="secondary" style={{ display: 'block', marginTop: 8 }} role="status">
+                    The model is analysing your image. This can take a few seconds.
+                  </Text>
+                )}
+                {isSkin && error && <PredictionError error={error} onRetry={handleAnalyze} loading={loading} />}
+                {!isSkin && <ValidationResult result={result} error={error} />}
+              </>
+            )}
+          </Card>
+        </>
+      )}
     </>
   )
 }
