@@ -1,0 +1,9 @@
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+matplotlib>=3.8
+pillow>=10.4
+# Needed only for preprocessing/transforms.py and preprocessing/dataset.py,
+# not for prepare_skin_dataset.py. On Windows/macOS, `pip install torch torchvision` gives a CPU build.
+torch>=2.3
+torchvision>=0.18

@@ -1,0 +1,27 @@
+"""PyTorch Dataset over the split CSVs produced by prepare_skin_dataset.py (requires torch)."""
+
+import json
+from pathlib import Path
+
+import pandas as pd
+from PIL import Image
+from torch.utils.data import Dataset
+
+
+class SkinLesionDataset(Dataset):
+    def __init__(self, split_csv: str | Path, images_root: str | Path, label_map_json: str | Path, transform=None):
+        self.df = pd.read_csv(split_csv)
+        self.images_root = Path(images_root)
+        self.class_to_idx = json.loads(Path(label_map_json).read_text(encoding="utf-8"))
+        self.transform = transform
+
+    def __len__(self) -> int:
+        return len(self.df)
+
+    def __getitem__(self, i: int):
+        row = self.df.iloc[i]
+        with Image.open(self.images_root / row["image_path"]) as img:
+            img = img.convert("RGB")
+        if self.transform is not None:
+            img = self.transform(img)
+        return img, self.class_to_idx[row["label"]]
